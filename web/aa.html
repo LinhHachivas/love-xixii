@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gửi Xixi ❤️</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Quicksand:wght@500&display=swap');
+        body { margin: 0; padding: 0; background-color: #ffe4e1; font-family: 'Quicksand', sans-serif; overflow: hidden; display: flex; justify-content: center; align-items: center; height: 100vh; }
+
+        /* đĩa */
+        #music-player {
+            position: fixed; top: 20px; right: 20px; z-index: 10000;
+            background: rgba(255, 255, 255, 0.9); padding: 12px; border-radius: 15px;
+            display: none; align-items: center; box-shadow: 0 4px 15px rgba(255, 20, 147, 0.2);
+            border: 2px solid #ff69b4; width: 230px;
+        }
+        #disc {
+            width: 50px; height: 50px; border-radius: 50%;
+            background: url('https://cdn-icons-png.flaticon.com/512/262/262274.png') no-repeat center center;
+            background-size: cover; border: 2px solid #333;
+            animation: rotateDisc 3s linear infinite;
+        }
+        @keyframes rotateDisc { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        #music-info { margin-left: 12px; flex: 1; }
+        #song-name { font-size: 13px; font-weight: bold; color: #ad1457; margin-bottom: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        #progress-container { width: 100%; height: 5px; background: #ddd; border-radius: 5px; }
+        #progress-bar { width: 0%; height: 100%; background: #ff1493; border-radius: 5px; }
+        #time { font-size: 10px; color: #666; margin-top: 3px; display: block; }
+
+        /* box */
+        #paper { 
+            width: 85%; max-width: 420px; background: rgba(255, 255, 255, 0.98); 
+            padding: 35px; border-radius: 25px; text-align: center; 
+            box-shadow: 0 10px 40px rgba(255, 105, 180, 0.4); border: 3px solid #ff69b4; 
+            z-index: 5000; position: relative; transition: all 0.8s ease-in-out;
+        }
+
+        /* eff box */
+        .explode {
+            transform: scale(2) rotate(20deg) !important;
+            opacity: 0 !important;
+            filter: blur(10px);
+            pointer-events: none;
+        }
+
+        #content { font-size: 19px; line-height: 1.7; color: #c71585; min-height: 160px; white-space: pre-wrap; font-weight: bold; font-family: 'Dancing Script', cursive; }
+        #btn { margin-top: 25px; padding: 15px 35px; background: #ff1493; color: white; border: none; border-radius: 40px; font-size: 17px; cursor: pointer; box-shadow: 0 4px 15px rgba(255, 20, 147, 0.3); transition: 0.3s; font-weight: bold; }
+
+        /* Ảnh xòe bài */
+        .card-image { position: absolute; width: 140px; height: 200px; object-fit: cover; border: 5px solid #fff; box-shadow: 0 8px 20px rgba(0,0,0,0.15); border-radius: 10px; top: 50%; left: 50%; margin-top: -100px; margin-left: -70px; z-index: 10; transition: all 1.5s cubic-bezier(0.19, 1, 0.22, 1); transform: scale(0) rotate(0deg); opacity: 0; }
+
+        canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 50; pointer-events: none; }
+        
+        /* text eff final */
+        #final { 
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0);
+            display: none; font-size: 50px; color: #ff1493; font-weight: bold; 
+            z-index: 6000; text-align: center; text-shadow: 0 0 20px white; 
+            font-family: 'Dancing Script', cursive; transition: all 1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        #final.show { transform: translate(-50%, -50%) scale(1.2); display: block; }
+    </style>
+</head>
+<body>
+
+    <audio id="audio" loop>
+        <source src="nhac.mp3" type="audio/mpeg">
+        <source src="https://files.catbox.moe/1un8p6.mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="music-player">
+        <div id="disc"></div>
+        <div id="music-info">
+            <div id="song-name">有點甜 - PIANO</div>
+            <div id="progress-container"><div id="progress-bar"></div></div>
+            <span id="time">00:00</span>
+        </div>
+    </div>
+
+    <div id="paper">
+        <div id="content">Gửi xixi công chúa của anh... 💌</div>
+        <button id="btn" onclick="start()">Mở thư ngay nhé ❤️</button>
+    </div>
+
+    <div id="final">giờ là công chúa
+        Nhưng sau này 
+        là người vợ nhu nhược của mình nhé 💖</div>
+    <canvas id="c"></canvas>
+
+    <script>
+        const images = ["anh1.jpg", "anh2.jpg", "anh3.jpg", "anh4.jpg", "anh5.jpg", "anh6.jpg"];
+        const msg = [
+            "Xixi ơi, lúc bạn mở cái này ra, hi vọng mọi áp lực công việc của bạn đã tan biến...",
+            "Chị Thủy bảo chúng ta là lá số tử vi tương trợ lẫn nhau. Khi mình biết 3/3 người trong tổ tư vấn chấp nhận mình, mình vui lắm. Mình mong rằng chúng ta có kết thúc viên mãn như bạn nói, nhưng kết thúc ở đây là khởi đầu mái ấm hạnh phúc ấy nhá, chứ kết thúc kia là dở luôn đấy.",
+            "Mình hứa sẽ có những kế hoạch trong tương lai cho 2 đứa. Hãy cố lên nhé Xixi, nếu bạn mệt mỏi trong công việc thì đã có mình ở bên cạnh, mình sẽ cố gắng để bạn chỉ việc sau này làm người vợ nhu nhược bên mình hehehe."
+        ];
+
+        let step = 0;
+        let imgIndex = 0;
+        const audio = document.getElementById('audio');
+        const paper = document.getElementById('paper');
+        const box = document.getElementById('content');
+        const btn = document.getElementById('btn');
+        const player = document.getElementById('music-player');
+        const progressBar = document.getElementById('progress-bar');
+        const timeDisplay = document.getElementById('time');
+
+        function start() {
+            audio.play().catch(e => console.log("Yêu cầu tương tác"));
+            player.style.display = 'flex';
+            audio.ontimeupdate = function() {
+                if (audio.duration) {
+                    const percent = (audio.currentTime / audio.duration) * 100;
+                    progressBar.style.width = percent + "%";
+                    let mins = Math.floor(audio.currentTime / 60);
+                    let secs = Math.floor(audio.currentTime % 60);
+                    timeDisplay.innerHTML = (mins < 10 ? '0' : '') + mins + ":" + (secs < 10 ? '0' : '') + secs;
+                }
+            };
+            btn.style.display = 'none';
+            popTwoImages();
+            typeWriter(msg[step]);
+        }
+
+        function popTwoImages() {
+            fanCard(); 
+            setTimeout(fanCard, 300);
+        }
+
+        function fanCard() {
+            if (imgIndex >= images.length) return;
+            const img = document.createElement('img');
+            img.src = images[imgIndex];
+            img.className = 'card-image';
+            document.body.appendChild(img);
+            const currentIndex = imgIndex; 
+            setTimeout(() => {
+                let side = (currentIndex % 2 === 0) ? -1 : 1;
+                let posInSide = Math.floor(currentIndex / 2);
+                const translateX = side * (320 + (posInSide * 150)); 
+                const translateY = (posInSide * 40) - 100; 
+                const angle = side * (10 + posInSide * 10);
+                img.style.transform = `translate(${translateX}px, ${translateY}px) rotate(${angle}deg) scale(1)`;
+                img.style.opacity = "1";
+            }, 50);
+            imgIndex++;
+        }
+
+        function typeWriter(text) {
+            box.innerHTML = "";
+            let i = 0;
+            let timer = setInterval(() => {
+                box.innerHTML += text.charAt(i);
+                i++;
+                if (i >= text.length) {
+                    clearInterval(timer);
+                    if (step < msg.length - 1) {
+                        step++;
+                        btn.innerText = "Đọc tiếp...";
+                        btn.style.display = 'inline-block';
+                        btn.onclick = () => { btn.style.display = 'none'; popTwoImages(); typeWriter(msg[step]); }
+                    } else {
+                        btn.innerText = "Chạm vào đây nhé ❤️";
+                        btn.style.display = 'inline-block';
+                        btn.onclick = finalExplosion;
+                    }
+                }
+            }, 50);
+        }
+
+        function finalExplosion() {
+            // eff text box
+            paper.classList.add('explode');
+            
+            // text boom
+            setTimeout(() => {
+                paper.style.display = 'none';
+                const final = document.getElementById('final');
+                final.style.display = 'block';
+                setTimeout(() => final.classList.add('show'), 50);
+                initHearts();
+            }, 600);
+
+            // image boom
+            let interval = setInterval(() => {
+                if(imgIndex < images.length) fanCard();
+                else clearInterval(interval);
+            }, 100);
+        }
+
+        function initHearts() {
+            const c = document.getElementById('c');
+            const x = c.getContext('2d');
+            c.width = window.innerWidth; c.height = window.innerHeight;
+            let hearts = [];
+
+            function Particle() {
+                this.x = c.width / 2;
+                this.y = c.height / 2;
+                this.s = Math.random() * 5 + 2;
+                // Văng tung tóe mọi hướng
+                this.vx = (Math.random() - 0.5) * 20;
+                this.vy = (Math.random() - 0.5) * 20;
+                this.alpha = 1;
+            }
+
+            Particle.prototype.draw = function() {
+                x.globalAlpha = this.alpha;
+                x.fillStyle = `hsl(${Math.random() * 30 + 330}, 100%, 65%)`;
+                x.beginPath();
+                const s = this.s;
+                x.moveTo(this.x, this.y);
+                x.bezierCurveTo(this.x, this.y-s, this.x-s*2, this.y-s, this.x-s*2, this.y);
+                x.bezierCurveTo(this.x-s*2, this.y+s*2, this.x, this.y+s*4, this.x, this.y+s*5);
+                x.bezierCurveTo(this.x, this.y+s*4, this.x+s*2, this.y+s*2, this.x+s*2, this.y);
+                x.bezierCurveTo(this.x+s*2, this.y-s, this.x, this.y-s, this.x, this.y);
+                x.fill();
+            }
+
+            // kaboom
+            for(let i=0; i<300; i++) hearts.push(new Particle());
+
+            function anim() {
+                x.clearRect(0,0,c.width,c.height);
+                
+                // time hert
+                const beat = Math.sin(Date.now() * 0.008) * 15;
+                document.body.style.backgroundColor = `rgb(255, ${210 + beat}, ${220 + beat})`;
+
+                hearts.forEach((h, index) => {
+                    h.x += h.vx;
+                    h.y += h.vy;
+                    h.alpha -= 0.005;
+                    h.draw();
+                    if(h.alpha <= 0) hearts.splice(index, 1);
+                });
+
+                // hert
+                if(hearts.length < 100) {
+                    let p = new Particle();
+                    p.vx *= 0.5; p.vy *= 0.5; // Bay chậm lại
+                    hearts.push(p);
+                }
+
+                requestAnimationFrame(anim);
+            }
+            anim();
+        }
+    </script>
+</body>
+</html>
